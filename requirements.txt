@@ -1,0 +1,49 @@
+# Web Search and Scraping
+requests
+httpx
+beautifulsoup4
+lxml
+playwright
+trafilatura
+feedparser
+tldextract
+
+# Data Processing
+python-dateutil
+dateparser
+rapidfuzz
+langdetect
+
+# NLP and Machine Learning
+nltk
+spacy
+sentence-transformers
+transformers
+
+# Database
+sqlalchemy
+alembic
+pydantic
+
+# Dashboard and Visualization
+streamlit
+plotly
+openpyxl
+xlsxwriter
+pyarrow
+
+# PDF Processing
+reportlab
+pymupdf
+
+# Configuration and Logging
+python-dotenv
+pyyaml
+loguru
+tenacity
+tqdm
+
+# Testing and Code Quality
+pytest
+pytest-cov
+ruff
