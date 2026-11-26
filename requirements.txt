@@ -12,6 +12,7 @@ tldextract
 python-dateutil
 dateparser
 rapidfuzz
+pandas
 langdetect
 
 # NLP and Machine Learning
@@ -19,6 +20,10 @@ nltk
 spacy
 sentence-transformers
 transformers
+scikit-learn
+stopwordsiso
+transformers
+sentence-transformers
 
 # Database
 sqlalchemy
