@@ -7,6 +7,8 @@ import re
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from src.nlp.stopwords import get_stopwords
+
 
 def _persian_tokenizer(text: str) -> list[str]:
     """Tokenize Persian text while preserving zero-width non-joiners."""
@@ -28,7 +30,8 @@ def extract_tfidf_keywords(
     """
     Extract TF-IDF keywords from documents.
 
-    Persian documents use a custom tokenizer to preserve ZWNJ.
+    Persian documents use a custom tokenizer that preserves ZWNJ
+    and removes Persian stopwords.
     Other languages use the default scikit-learn tokenizer.
     """
 
@@ -78,10 +81,21 @@ def extract_tfidf_keywords(
     }
 
     if language == "fa":
+        persian_stopwords = get_stopwords("fa")
+
+        def persian_tokenizer_without_stopwords(text: str) -> list[str]:
+            tokens = _persian_tokenizer(text)
+
+            return [
+                token for token in tokens
+                if token not in persian_stopwords
+            ]
+
         vectorizer_options.update({
-            "tokenizer": _persian_tokenizer,
+            "tokenizer": persian_tokenizer_without_stopwords,
             "token_pattern": None,
-            "lowercase": False
+            "lowercase": False,
+            "stop_words": None
         })
 
     vectorizer = TfidfVectorizer(**vectorizer_options)
