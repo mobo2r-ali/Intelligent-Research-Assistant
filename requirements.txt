@@ -37,6 +37,8 @@ xlsxwriter
 pyarrow
 
 # PDF Processing
+python-bidi
+arabic-reshaper
 reportlab
 pymupdf
 
@@ -48,6 +50,7 @@ tenacity
 tqdm
 
 # Testing and Code Quality
+pypdf
 pytest
 pytest-cov
 ruff
