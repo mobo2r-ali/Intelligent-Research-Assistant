@@ -3,11 +3,15 @@
 import streamlit as st
 
 from app.config import DATABASE_PATH
+from app.export_service import (
+    EXPORT_CONFIG,
+    generate_export_bytes,
+)
 from src.database import (
-    get_connection,
-    get_records,
-    get_record,
     delete_record,
+    get_connection,
+    get_record,
+    get_records,
 )
 from src.filtering import search_records
 
@@ -108,6 +112,131 @@ def delete_library_record(record_id: str) -> dict:
             connection.close()
 
 
+
+def render_export_section(
+    all_records: list[dict],
+    filtered_records: list[dict],
+) -> None:
+    """Render export controls for research library records."""
+
+    st.divider()
+
+    with st.expander("📥 Export & Download", expanded=False):
+
+        st.write(
+            "Export your saved research records in your preferred format."
+        )
+
+        export_scope = st.radio(
+            "Records to export",
+            [
+                "All saved records",
+                "Filtered records",
+                "Selected records",
+            ],
+            horizontal=True,
+            key="library_export_scope",
+        )
+
+        record_lookup = {
+            record["record_id"]: record
+            for record in filtered_records
+            if record.get("record_id") is not None
+        }
+
+        selected_ids = st.multiselect(
+            "Select records",
+            options=list(record_lookup.keys()),
+            format_func=lambda record_id: (
+                f"{record_lookup[record_id].get('title') or 'Untitled'} "
+                f"({record_id})"
+            ),
+            key="library_export_selected",
+            help=(
+                "This selection is used only when "
+                "'Selected records' is chosen."
+            ),
+        )
+
+        export_format = st.selectbox(
+            "Export format",
+            options=list(EXPORT_CONFIG.keys()),
+            key="library_export_format",
+        )
+
+        if export_scope == "All saved records":
+            export_records = all_records
+
+        elif export_scope == "Filtered records":
+            export_records = filtered_records
+
+        else:
+            export_records = [
+                record_lookup[record_id]
+                for record_id in selected_ids
+            ]
+
+        export_key = (
+            export_scope,
+            export_format,
+            tuple(
+                record.get("record_id")
+                for record in export_records
+            ),
+        )
+
+        if st.button(
+            "Generate Export",
+            key="generate_library_export",
+            type="primary",
+        ):
+            if not export_records:
+                st.warning(
+                    "There are no records available for this export."
+                )
+
+            else:
+                try:
+                    file_bytes = generate_export_bytes(
+                        export_records,
+                        export_format,
+                    )
+
+                    config = EXPORT_CONFIG[export_format]
+
+                    st.session_state["library_export_payload"] = {
+                        "key": export_key,
+                        "data": file_bytes,
+                        "file_name": (
+                            "research_library_export"
+                            f"{config['extension']}"
+                        ),
+                        "mime": config["mime"],
+                    }
+
+                    st.success(
+                        f"{len(export_records)} records prepared successfully."
+                    )
+
+                except (ValueError, TypeError, OSError) as error:
+                    st.error(f"Unable to generate export: {error}")
+
+        payload = st.session_state.get(
+            "library_export_payload"
+        )
+
+        if payload and payload["key"] == export_key:
+
+            st.download_button(
+                label=f"⬇️ Download {export_format}",
+                data=payload["data"],
+                file_name=payload["file_name"],
+                mime=payload["mime"],
+                key="download_library_export",
+                type="primary",
+            )
+
+
 def render_library_page() -> None:
     """Render the Research Library page."""
 
@@ -147,6 +276,11 @@ def render_library_page() -> None:
             "Save research results from the Search page to get started."
         )
         return
+
+    render_export_section(
+        all_records=records,
+        filtered_records=prepared["records"],
+    )
 
     if prepared["is_empty"]:
         st.warning("No research records match your search.")
